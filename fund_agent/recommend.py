@@ -29,15 +29,14 @@ class SectorRecommendationReport:
 
 
 DEFAULT_SECTOR_WATCHLIST = [
-    SectorWatchItem("白酒消费", "161725", "招商中证白酒指数(LOF)A"),
     SectorWatchItem("半导体芯片", "008888", "华夏国证半导体芯片ETF联接C"),
     SectorWatchItem("新能源车", "011512", "天弘中证新能源车A"),
     SectorWatchItem("光伏新能源", "011102", "天弘中证光伏产业A"),
     SectorWatchItem("医疗医药", "004851", "广发医疗保健股票A"),
-    SectorWatchItem("证券券商", "161027", "富国中证全指证券公司指数A"),
     SectorWatchItem("军工国防", "001475", "易方达国防军工混合A"),
     SectorWatchItem("人工智能", "001986", "前海开源人工智能主题混合"),
     SectorWatchItem("机器人", "562500", "机器人ETF"),
+    SectorWatchItem("卫星互联网", "159218", "卫星ETF招商"),
     SectorWatchItem("港股科技", "006327", "易方达中证海外中国互联网50ETF联接A"),
     SectorWatchItem("港股创新药", "520700", "港股通创新药ETF万家"),
     SectorWatchItem("高端制造", "004997", "广发高端制造股票A"),
