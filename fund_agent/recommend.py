@@ -123,18 +123,21 @@ def render_sector_wecom_summary(report: SectorRecommendationReport, max_items_pe
     lines.append(f"基金板块短线晨报｜近{report.days}日")
 
     groups = [
-        ("买入", {"BUY", "BUY_SMALL"}),
-        ("观望", {"WATCH"}),
-        ("减仓", {"TAKE_PROFIT_OR_REDUCE"}),
-        ("暂不买", {"AVOID"}),
+        ("买入", {"BUY", "BUY_SMALL"}, "可关注"),
+        ("观望", {"WATCH"}, "等确认"),
+        ("减仓", {"TAKE_PROFIT_OR_REDUCE"}, "防回撤"),
+        ("暂不买", {"AVOID"}, "先回避"),
     ]
-    for title, actions in groups:
+    for title, actions, hint in groups:
         items = [candidate for candidate in report.candidates if candidate.result.decision.action in actions]
         if not items:
             continue
-        rendered = [_compact_candidate(candidate) for candidate in items[:max_items_per_group]]
-        more = f" 等{len(items)}个" if len(items) > max_items_per_group else ""
-        lines.append(f"{title}：{'；'.join(rendered)}{more}")
+        lines.append("")
+        lines.append(f"【{title}】{hint}")
+        for candidate in items[:max_items_per_group]:
+            lines.append(_compact_candidate_line(candidate))
+        if len(items) > max_items_per_group:
+            lines.append(f"- 其余 {len(items) - max_items_per_group} 个略")
 
     risk_items = [
         candidate
@@ -142,13 +145,18 @@ def render_sector_wecom_summary(report: SectorRecommendationReport, max_items_pe
         if candidate.result.decision.risks and candidate.result.decision.action in {"BUY", "BUY_SMALL", "WATCH"}
     ][:3]
     if risk_items:
-        lines.append("风险：" + "；".join(f"{candidate.item.sector} {candidate.result.decision.risks[0]}" for candidate in risk_items))
+        lines.append("")
+        lines.append("【风险提醒】")
+        for candidate in risk_items:
+            lines.append(f"- {candidate.item.sector}：{candidate.result.decision.risks[0]}")
 
     if report.skipped:
         skipped_names = "、".join(item.sector for item, _ in report.skipped[:3])
         suffix = "等" if len(report.skipped) > 3 else ""
+        lines.append("")
         lines.append(f"跳过：{skipped_names}{suffix}")
 
+    lines.append("")
     lines.append("仅供研究，不构成投资建议。")
     return "\n".join(lines)
 
@@ -178,16 +186,16 @@ def _render_candidate(index: int, candidate: SectorCandidate) -> list[str]:
     return lines
 
 
-def _compact_candidate(candidate: SectorCandidate) -> str:
+def _compact_candidate_line(candidate: SectorCandidate) -> str:
     decision = candidate.result.decision
     stats = decision.stats
     realtime_pct = None
     if candidate.result.asset.realtime:
         realtime_pct = candidate.result.asset.realtime.get("estimate_pct")
-    realtime_text = f"/估{format_pct(realtime_pct)}" if realtime_pct is not None else ""
+    realtime_text = f"｜估{format_pct(realtime_pct)}" if realtime_pct is not None else ""
     return (
-        f"{candidate.item.sector}({candidate.item.code}) "
-        f"{decision.score}分 3日{format_pct(stats.last3_sum)}{realtime_text}"
+        f"- {candidate.item.sector}（{candidate.item.code}）"
+        f"{decision.score}分｜3日{format_pct(stats.last3_sum)}｜5日{format_pct(stats.last5_sum)}{realtime_text}"
     )
 
 
